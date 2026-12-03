@@ -1,14 +1,37 @@
 [project]
+authors = [
+    { name = "katarzynatymula", email = "kastymu@gmail.com" },
+    { name = "immouiz", email = "mouizedd@gmail.com" },
+]
 name = "fdir-rule-engine"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-authors = [
-    { name = "katarzynatymula", email = "kastymu@gmail.com", name = "immouiz", email = "mouizedd@gmail.com" },
-]
 requires-python = ">=3.12"
 dependencies = []
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "--cov=fdir_rule_engine",
+    "--cov-report=term-missing",
+    "--cov-fail-under=90",
+]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B"]
