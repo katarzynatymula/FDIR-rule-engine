@@ -18,8 +18,9 @@ Rules:
 
 Example:
 
-'''csv
+```csv
 timestamp,battery_temperature_c,battery_voltage_v
 2026-12-08T10:00:00,20.0,28.0
+```
 
 The data in `data`/ is simulated (made up for testing), not real spacecraft data.
