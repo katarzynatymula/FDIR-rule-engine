@@ -1,7 +1,11 @@
 import pandas as pd
 import pytest
 
-from fdir_rule_engine.telemetry import is_out_of_bounds, load_telemetry
+from fdir_rule_engine.telemetry import (
+    is_out_of_bounds,
+    load_telemetry,
+    validate_telemetry,
+)
 
 
 def test_is_out_of_bounds_false_when_inside_range():
@@ -65,3 +69,56 @@ def test_broken_csv_gives_error(tmp_path):
     broken_file.write_text("a,b\n1,2\n3,4,5,6\n")
     with pytest.raises(ValueError):
         load_telemetry(broken_file)
+
+
+def make_good_data():
+    return pd.DataFrame(
+        {
+            "timestamp": ["2026-12-08T10:00:00", "2026-12-08T10:01:00"],
+            "battery_temperature_c": [20.0, 21.0],
+            "battery_voltage_v": [28.0, 27.9],
+        }
+    )
+
+
+def test_good_data_passes():
+    data = validate_telemetry(make_good_data())
+    assert len(data) == 2
+
+
+def test_timestamps_become_dates():
+    data = validate_telemetry(make_good_data())
+    assert data["timestamp"][0].hour == 10
+
+
+def test_missing_column_gives_error():
+    data = make_good_data().drop(columns=["battery_voltage_v"])
+    with pytest.raises(ValueError):
+        validate_telemetry(data)
+
+
+def test_empty_cell_gives_error():
+    data = make_good_data()
+    data.loc[0, "battery_temperature_c"] = None
+    with pytest.raises(ValueError):
+        validate_telemetry(data)
+
+
+def test_bad_timestamp_gives_error():
+    data = make_good_data()
+    data.loc[0, "timestamp"] = "yesterday"
+    with pytest.raises(ValueError):
+        validate_telemetry(data)
+
+
+def test_text_instead_of_number_gives_error():
+    data = make_good_data()
+    data["battery_voltage_v"] = ["28.0", "hot"]
+    with pytest.raises(ValueError):
+        validate_telemetry(data)
+
+
+def test_no_rows_gives_error():
+    data = make_good_data().head(0)
+    with pytest.raises(ValueError):
+        validate_telemetry(data)
