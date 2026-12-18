@@ -34,3 +34,18 @@ def validate_telemetry(data: pd.DataFrame) -> pd.DataFrame:
         data[column] = pd.to_numeric(data[column])
 
     return data
+
+
+PARAMETERS = {
+    "battery_temperature_c": "Battery temperature (°C)",
+    "battery_voltage_v": "Battery voltage (V)",
+}
+
+
+def get_series(data: pd.DataFrame, name: str) -> pd.DataFrame:
+    """Return only the timestamp column and one chosen parameter."""
+    if name not in PARAMETERS:
+        raise ValueError(
+            f"Unknown parameter: {name}. Choose one of: {list(PARAMETERS)}"
+        )
+    return data[["timestamp", name]]

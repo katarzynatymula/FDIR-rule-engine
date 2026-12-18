@@ -2,6 +2,7 @@ import pandas as pd
 import pytest
 
 from fdir_rule_engine.telemetry import (
+    get_series,
     is_out_of_bounds,
     load_telemetry,
     validate_telemetry,
@@ -122,3 +123,18 @@ def test_no_rows_gives_error():
     data = make_good_data().head(0)
     with pytest.raises(ValueError):
         validate_telemetry(data)
+
+def test_get_voltage():
+    series = get_series(make_good_data(), "battery_voltage_v")
+    assert list(series.columns) == ["timestamp", "battery_voltage_v"]
+
+
+def test_values_stay_with_their_timestamps():
+    series = get_series(make_good_data(), "battery_temperature_c")
+    assert series["timestamp"][1] == "2026-12-08T10:01:00"
+    assert series["battery_temperature_c"][1] == 21.0
+
+
+def test_unknown_parameter_gives_error():
+    with pytest.raises(ValueError):
+        get_series(make_good_data(), "speed")
