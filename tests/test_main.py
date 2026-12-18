@@ -1,0 +1,29 @@
+from fdir_rule_engine.main import main
+
+
+def test_whole_program_works_with_sample_file(tmp_path, capsys):
+    plot_file = tmp_path / "plot.png"
+    result = main(["data/normal_telemetry.csv", str(plot_file)])
+    assert result == 0
+    assert plot_file.exists()
+    assert "Loaded 10 rows" in capsys.readouterr().out
+
+
+def test_missing_file_prints_error(capsys):
+    result = main(["nope.csv"])
+    assert result == 1
+    assert "Error" in capsys.readouterr().out
+
+
+def test_bad_column_prints_error(tmp_path, capsys):
+    bad_file = tmp_path / "bad.csv"
+    bad_file.write_text("time,temp\n2026-12-08T10:00:00,20.0\n")
+    result = main([str(bad_file)])
+    assert result == 1
+    assert "Missing required column" in capsys.readouterr().out
+
+
+def test_no_arguments_prints_usage(capsys):
+    result = main([])
+    assert result == 1
+    assert "Usage" in capsys.readouterr().out

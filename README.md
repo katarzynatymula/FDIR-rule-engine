@@ -1,4 +1,30 @@
 # FDIR-rule-engine
+Satellite FDIR (Fault Detection, Isolation and Recovery) rule engine –
+Introduction to Programming 2026, AGH.
+
+## Setup
+
+```bash
+uv sync
+```
+
+## Run
+
+```bash
+uv run fdir-skeleton data/normal_telemetry.csv
+```
+
+It prints how many rows were loaded and the first 5 rows, and saves the plot
+`battery_temperature.png`. You can choose another name for the plot:
+`uv run fdir-skeleton data/normal_telemetry.csv my_plot.png`.
+If the file is missing or wrong, the program prints `Error: ...` and stops.
+
+## Tests
+
+```bash
+uv run pytest
+```
+
 ## Telemetry CSV format
 
 Every telemetry file is a CSV file. The first line is the header. Each next line is one measurement taken at one moment in time.
