@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from fdir_rule_engine.telemetry import is_out_of_bounds
+from fdir_rule_engine.telemetry import is_out_of_bounds, load_telemetry
 
 
 def test_is_out_of_bounds_false_when_inside_range():
@@ -28,6 +28,7 @@ def test_is_out_of_bounds_rejects_inverted_bounds():
     with pytest.raises(ValueError):
         is_out_of_bounds(value=10.0, low=50.0, high=20.0)
 
+
 def test_sample_file_has_10_rows():
     data = pd.read_csv("data/normal_telemetry.csv")
     assert len(data) == 10
@@ -46,3 +47,21 @@ def test_sample_timestamps_can_be_read():
     data = pd.read_csv("data/normal_telemetry.csv")
     times = pd.to_datetime(data["timestamp"])
     assert times.is_monotonic_increasing
+
+
+def test_load_sample_file():
+    data = load_telemetry("data/normal_telemetry.csv")
+    assert len(data) == 10
+    assert data["battery_temperature_c"][0] == 20.0
+
+
+def test_missing_file_gives_error():
+    with pytest.raises(FileNotFoundError):
+        load_telemetry("data/this_file_does_not_exist.csv")
+
+
+def test_broken_csv_gives_error(tmp_path):
+    broken_file = tmp_path / "broken.csv"
+    broken_file.write_text("a,b\n1,2\n3,4,5,6\n")
+    with pytest.raises(ValueError):
+        load_telemetry(broken_file)
