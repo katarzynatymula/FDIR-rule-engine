@@ -47,9 +47,13 @@ def main(args: list[str] | None = None) -> int:
 
     print(f"Loaded {len(data)} rows from {csv_path}")
     print(make_preview(data))
-    if parameter is None:
-        plot_battery_temperature(data, plot_path)
-    else:
-        plot_parameter(data, parameter, plot_path)
+    try:
+        if parameter is None:
+            plot_battery_temperature(data, plot_path)
+        else:
+            plot_parameter(data, parameter, plot_path)
+    except ValueError as error:
+        print(f"Error: {error}")
+        return 1
     print(f"Plot saved to {plot_path}")
     return 0

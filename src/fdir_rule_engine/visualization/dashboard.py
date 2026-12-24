@@ -27,6 +27,8 @@ def plot_parameter(data: pd.DataFrame, name: str, output_path: str) -> None:
     series = get_series(data, name)
     values = pd.to_numeric(series[name], errors="coerce")
     clean = pd.DataFrame({"timestamp": series["timestamp"], name: values}).dropna()
+    if clean.empty:
+        raise ValueError(f"No valid numeric samples for {name}")
 
     label = PARAMETERS[name]
     figure = Figure(figsize=(8, 4))
