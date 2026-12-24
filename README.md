@@ -37,6 +37,8 @@ Parameters you can choose:
 | `comms_link_status` | Comms link (1 = available, 0 = unavailable) | — |
 
 Any other name prints `Error: unknown parameter ...` and the program stops.
+
+Missing or non-numeric samples in the chosen parameter are left out of the plot, so the rest of the data is still shown. If no valid samples are left, the program prints `Error: No valid numeric samples for NAME`.
 A parameter that is not in the CSV file prints `Error: Telemetry has no column ...`.
 
 ## Tests
