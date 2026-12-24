@@ -69,3 +69,10 @@ def test_all_invalid_samples_give_clear_error(tmp_path):
     data = make_data().assign(battery_voltage_v=["bad", "worse"])
     with pytest.raises(ValueError, match="No valid numeric"):
         plot_parameter(data, "battery_voltage_v", tmp_path / "x.png")
+
+
+def test_missing_samples_are_skipped(tmp_path):
+    data = make_data().assign(battery_voltage_v=[28.0, float("nan")])
+    output_file = tmp_path / "missing.png"
+    plot_parameter(data, "battery_voltage_v", output_file)
+    assert output_file.exists()
