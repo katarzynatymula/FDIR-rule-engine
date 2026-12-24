@@ -19,6 +19,12 @@ It prints how many rows were loaded and the first 5 rows, and saves the plot
 `uv run fdir-skeleton data/normal_telemetry.csv my_plot.png`.
 If the file is missing or wrong, the program prints `Error: ...` and stops.
 
+To plot another parameter over time, add `--parameter NAME` (one of `battery_temperature_c`, `battery_voltage_v`):
+
+```bash
+uv run fdir-skeleton data/normal_telemetry.csv voltage.png --parameter battery_voltage_v
+```
+
 ## Tests
 
 ```bash
