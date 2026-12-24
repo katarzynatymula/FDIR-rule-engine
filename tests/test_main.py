@@ -9,6 +9,26 @@ def test_whole_program_works_with_sample_file(tmp_path, capsys):
     assert "Loaded 10 rows" in capsys.readouterr().out
 
 
+def test_parameter_option_plots_chosen_parameter(tmp_path, capsys):
+    plot_file = tmp_path / "voltage.png"
+    result = main(
+        [
+            "--parameter",
+            "battery_voltage_v",
+            "data/normal_telemetry.csv",
+            str(plot_file),
+        ]
+    )
+    assert result == 0
+    assert plot_file.exists()
+
+
+def test_unknown_parameter_prints_error(capsys):
+    result = main(["data/normal_telemetry.csv", "--parameter", "fuel"])
+    assert result == 1
+    assert "unknown parameter" in capsys.readouterr().out
+
+
 def test_missing_file_prints_error(capsys):
     result = main(["nope.csv"])
     assert result == 1
