@@ -124,6 +124,7 @@ def test_no_rows_gives_error():
     with pytest.raises(ValueError):
         validate_telemetry(data)
 
+
 def test_get_voltage():
     series = get_series(make_good_data(), "battery_voltage_v")
     assert list(series.columns) == ["timestamp", "battery_voltage_v"]
