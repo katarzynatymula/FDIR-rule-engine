@@ -25,6 +25,20 @@ To plot another parameter over time, add `--parameter NAME` (one of `battery_tem
 uv run fdir-skeleton data/normal_telemetry.csv voltage.png --parameter battery_voltage_v
 ```
 
+Parameters you can choose:
+
+| Name | Meaning | Unit |
+| --- | --- | --- |
+| `battery_temperature_c` | Battery temperature | °C |
+| `battery_voltage_v` | Battery voltage | V |
+| `battery_current_a` | Battery current | A |
+| `solar_panel_power_w` | Solar panel power | W |
+| `reaction_wheel_speed_rpm` | Reaction wheel speed | RPM |
+| `comms_link_status` | Comms link (1 = available, 0 = unavailable) | — |
+
+Any other name prints `Error: unknown parameter ...` and the program stops.
+A parameter that is not in the CSV file prints `Error: Telemetry has no column ...`.
+
 ## Tests
 
 ```bash
