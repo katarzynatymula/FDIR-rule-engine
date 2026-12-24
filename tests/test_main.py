@@ -53,3 +53,25 @@ def test_parameter_missing_from_file_prints_error(tmp_path, capsys):
     args = ["--parameter", "battery_current_a", "data/normal_telemetry.csv"]
     assert main(args + [str(tmp_path / "x.png")]) == 1
     assert "no column" in capsys.readouterr().out
+
+
+def test_every_parameter_plots_end_to_end(tmp_path, capsys):
+    csv = tmp_path / "all.csv"
+    csv.write_text(
+        "timestamp,battery_temperature_c,battery_voltage_v,battery_current_a,"
+        "solar_panel_power_w,reaction_wheel_speed_rpm,comms_link_status\n"
+        "2026-12-08T10:00:00,20.0,28.0,2.5,120.0,2500,1\n"
+        "2026-12-08T10:01:00,20.4,27.9,2.6,118.0,2510,0\n"
+    )
+    for name in [
+        "battery_temperature_c",
+        "battery_voltage_v",
+        "battery_current_a",
+        "solar_panel_power_w",
+        "reaction_wheel_speed_rpm",
+        "comms_link_status",
+    ]:
+        plot_file = tmp_path / f"{name}.png"
+        assert main(["--parameter", name, str(csv), str(plot_file)]) == 0
+        assert plot_file.exists()
+    assert "Plot saved" in capsys.readouterr().out
