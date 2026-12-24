@@ -47,3 +47,9 @@ def test_no_arguments_prints_usage(capsys):
     result = main([])
     assert result == 1
     assert "Usage" in capsys.readouterr().out
+
+
+def test_parameter_missing_from_file_prints_error(tmp_path, capsys):
+    args = ["--parameter", "battery_current_a", "data/normal_telemetry.csv"]
+    assert main(args + [str(tmp_path / "x.png")]) == 1
+    assert "no column" in capsys.readouterr().out

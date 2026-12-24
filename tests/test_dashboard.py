@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from fdir_rule_engine.visualization.dashboard import (
     make_preview,
@@ -50,3 +51,21 @@ def test_parameter_plot_rejects_unknown_name(tmp_path):
         assert "Unknown parameter" in str(error)
     else:
         raise AssertionError("expected ValueError")
+
+
+def test_proposed_parameters_plot(tmp_path):
+    data = make_data().assign(comms_link_status=[1, 0], battery_current_a=[2.5, 2.6])
+    plot_parameter(data, "comms_link_status", tmp_path / "comms.png")
+    plot_parameter(data, "battery_current_a", tmp_path / "current.png")
+    assert (tmp_path / "current.png").exists()
+
+
+def test_missing_column_gives_clear_error(tmp_path):
+    with pytest.raises(ValueError, match="no column"):
+        plot_parameter(make_data(), "battery_current_a", tmp_path / "x.png")
+
+
+def test_all_invalid_samples_give_clear_error(tmp_path):
+    data = make_data().assign(battery_voltage_v=["bad", "worse"])
+    with pytest.raises(ValueError, match="No valid numeric"):
+        plot_parameter(data, "battery_voltage_v", tmp_path / "x.png")

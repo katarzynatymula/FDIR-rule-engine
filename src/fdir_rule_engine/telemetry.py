@@ -39,6 +39,10 @@ def validate_telemetry(data: pd.DataFrame) -> pd.DataFrame:
 PARAMETERS = {
     "battery_temperature_c": "Battery temperature (°C)",
     "battery_voltage_v": "Battery voltage (V)",
+    "battery_current_a": "Battery current (A)",
+    "solar_panel_power_w": "Solar panel power (W)",
+    "reaction_wheel_speed_rpm": "Reaction wheel speed (RPM)",
+    "comms_link_status": "Comms link status (1 = available, 0 = unavailable)",
 }
 
 
@@ -48,4 +52,6 @@ def get_series(data: pd.DataFrame, name: str) -> pd.DataFrame:
         raise ValueError(
             f"Unknown parameter: {name}. Choose one of: {list(PARAMETERS)}"
         )
+    if name not in data.columns:
+        raise ValueError(f"Telemetry has no column for {name}")
     return data[["timestamp", name]]
