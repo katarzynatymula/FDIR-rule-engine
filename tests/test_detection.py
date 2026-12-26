@@ -1,4 +1,6 @@
-from fdir_rule_engine.fault_detector import make_event
+import pandas as pd
+
+from fdir_rule_engine.fault_detector import evaluate_samples, make_event
 
 RULE = {
     "id": "BAT_TEMP_HIGH",
@@ -21,3 +23,27 @@ def test_event_details():
     assert event["timestamp"] == "2026-12-25 10:01"
     assert event["severity"] == "critical"
     assert event["state"] == "cleared"
+
+
+def make_data(temperatures):
+    times = pd.date_range("2026-12-25", periods=len(temperatures), freq="min")
+    data = {"timestamp": times}
+    data["battery_temperature_c"] = temperatures
+    data["battery_voltage_v"] = [28] * len(temperatures)
+    return pd.DataFrame(data)
+
+
+def test_evaluate_samples():
+    rows = evaluate_samples(make_data([20, 45]), [RULE])
+    assert rows[0]["results"][0]["triggered"] is False
+    assert rows[1]["results"][0]["triggered"] is True
+
+
+def test_invalid_configuration():
+    assert evaluate_samples(make_data([20]), []) is None
+
+
+def test_optional_measurement_missing():
+    rule = dict(RULE, parameter="battery_current_a")
+    rows = evaluate_samples(make_data([20]), [rule])
+    assert rows[0]["results"][0]["triggered"] is None
