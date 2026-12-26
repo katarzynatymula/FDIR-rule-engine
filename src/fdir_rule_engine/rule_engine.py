@@ -103,3 +103,17 @@ def evaluate_rule(sample, rule):
     if value is not None:
         triggered = compare(value, rule["operator"], rule["threshold"])
     return {"rule": rule, "value": value, "triggered": triggered}
+
+
+def evaluate_enabled(sample, rules):
+    results = []
+    for rule in rules:
+        if rule.get("enabled", True):
+            results.append(evaluate_rule(sample, rule))
+    return results
+
+
+def evaluate_rules(sample, rules):
+    if checked_rules(rules) is None:
+        return None
+    return evaluate_enabled(sample, rules)
