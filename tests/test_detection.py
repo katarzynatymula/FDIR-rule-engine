@@ -84,3 +84,22 @@ def test_warning_severity():
 def test_invalid_severity():
     rule = dict(RULE, severity="unknown")
     assert detect_faults(make_data([45]), [rule]) is None
+
+
+def test_repeated_fault():
+    events = detect_faults(make_data([45, 46, 47]), [RULE])
+    assert len(events) == 1
+
+
+def test_fault_clears_and_returns():
+    events = detect_faults(make_data([45, 46, 20, 45]), [RULE])
+    assert [event["state"] for event in events] == ["active", "cleared", "active"]
+    assert [event["id"] for event in events] == [1, 2, 3]
+
+
+def test_unknown_does_not_clear():
+    data = make_data([20, 20, 20])
+    data["battery_current_a"] = [50, None, 20]
+    rule = dict(RULE, parameter="battery_current_a")
+    events = detect_faults(data, [rule])
+    assert [event["state"] for event in events] == ["active", "cleared"]
