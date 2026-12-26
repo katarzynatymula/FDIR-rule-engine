@@ -41,16 +41,31 @@ def append_event(events, timestamp, result, state="active"):
     events.append(event)
 
 
-def record_triggers(events, row):
+def next_state(previous, triggered):
+    if triggered is None:
+        return previous
+    return "active" if triggered else "cleared"
+
+
+def update_state(states, result):
+    rule_id = result["rule"]["id"]
+    previous = states.get(rule_id, "cleared")
+    states[rule_id] = next_state(previous, result["triggered"])
+    return states[rule_id]
+
+
+def record_triggers(events, states, row):
     for result in row["results"]:
+        state = update_state(states, result)
         if result["triggered"] is True:
-            append_event(events, row["timestamp"], result)
+            append_event(events, row["timestamp"], result, state)
 
 
 def collect_events(rows):
     events = []
+    states = {}
     for row in rows:
-        record_triggers(events, row)
+        record_triggers(events, states, row)
     return events
 
 

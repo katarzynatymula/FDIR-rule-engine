@@ -1,6 +1,11 @@
 import pandas as pd
 
-from fdir_rule_engine.fault_detector import detect_faults, evaluate_samples, make_event
+from fdir_rule_engine.fault_detector import (
+    detect_faults,
+    evaluate_samples,
+    make_event,
+    next_state,
+)
 
 RULE = {
     "id": "BAT_TEMP_HIGH",
@@ -62,3 +67,20 @@ def test_no_fault():
 
 def test_bad_detection_config():
     assert detect_faults(make_data([20]), []) is None
+
+
+def test_fault_state():
+    assert next_state("cleared", True) == "active"
+    assert next_state("active", False) == "cleared"
+    assert next_state("active", None) == "active"
+
+
+def test_warning_severity():
+    rule = dict(RULE, severity="warning")
+    events = detect_faults(make_data([45]), [rule])
+    assert events[0]["severity"] == "warning"
+
+
+def test_invalid_severity():
+    rule = dict(RULE, severity="unknown")
+    assert detect_faults(make_data([45]), [rule]) is None
