@@ -1,6 +1,6 @@
 import pandas as pd
 
-from fdir_rule_engine.fault_detector import evaluate_samples, make_event
+from fdir_rule_engine.fault_detector import detect_faults, evaluate_samples, make_event
 
 RULE = {
     "id": "BAT_TEMP_HIGH",
@@ -47,3 +47,18 @@ def test_optional_measurement_missing():
     rule = dict(RULE, parameter="battery_current_a")
     rows = evaluate_samples(make_data([20]), [rule])
     assert rows[0]["results"][0]["triggered"] is None
+
+
+def test_detect_fault():
+    events = detect_faults(make_data([20, 45]), [RULE])
+    assert len(events) == 1
+    assert events[0]["value"] == 45
+    assert events[0]["rule_id"] == RULE["id"]
+
+
+def test_no_fault():
+    assert detect_faults(make_data([20, 21]), [RULE]) == []
+
+
+def test_bad_detection_config():
+    assert detect_faults(make_data([20]), []) is None
