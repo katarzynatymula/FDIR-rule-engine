@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from fdir_rule_engine.rule_engine import config_error, load_rules
+from fdir_rule_engine.rule_engine import compare, config_error, load_rules
 
 RULE = {
     "id": "BAT_TEMP_HIGH",
@@ -59,3 +59,37 @@ def test_bad_json(tmp_path):
     path.write_text("[", encoding="utf-8")
     with pytest.raises(json.JSONDecodeError):
         load_rules(path)
+
+
+def test_greater():
+    assert compare(41, ">", 40) is True
+    assert compare(39, ">", 40) is False
+    assert compare(40, ">", 40) is False
+
+
+def test_less():
+    assert compare(39, "<", 40) is True
+    assert compare(41, "<", 40) is False
+    assert compare(40, "<", 40) is False
+
+
+def test_greater_equal():
+    assert compare(41, ">=", 40) is True
+    assert compare(39, ">=", 40) is False
+    assert compare(40, ">=", 40) is True
+
+
+def test_less_equal():
+    assert compare(39, "<=", 40) is True
+    assert compare(41, "<=", 40) is False
+    assert compare(40, "<=", 40) is True
+
+
+def test_equal():
+    assert compare(40, "==", 40) is True
+    assert compare(41, "==", 40) is False
+    assert compare(39, "==", 40) is False
+
+
+def test_unknown_operator():
+    assert compare(40, "!", 40) is None
