@@ -54,11 +54,18 @@ def update_state(states, result):
     return states[rule_id]
 
 
+def record_transition(events, states, timestamp, result):
+    old = states.get(result["rule"]["id"], "cleared")
+    new = update_state(states, result)
+    if old != new:
+        append_event(events, timestamp, result, new)
+
+
 def record_triggers(events, states, row):
     for result in row["results"]:
-        state = update_state(states, result)
-        if result["triggered"] is True:
-            append_event(events, row["timestamp"], result, state)
+        if result["triggered"] is None:
+            print(f"Skipped {result['rule']['id']} at {row['timestamp']}")
+        record_transition(events, states, row["timestamp"], result)
 
 
 def collect_events(rows):
