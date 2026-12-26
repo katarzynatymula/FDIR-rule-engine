@@ -89,3 +89,19 @@ Run the rules on the first telemetry sample:
 
 True means triggered, False means normal, and None means unknown.
 The supplied thresholds are for simulated telemetry only.
+
+
+## Fault detection
+
+Run the detector on all samples in a telemetry file:
+
+    uv run fdir-skeleton detect data/normal_telemetry.csv config/rules.json
+    uv run fdir-skeleton detect data/fault_demo.csv config/rules.json
+
+The detector records an active event when a rule first triggers and a cleared
+event when the condition stops. Repeated active samples do not create duplicate
+events. Missing or invalid optional measurements are skipped without changing
+the active state. The original validator rejects invalid required telemetry.
+
+See docs/fault_events.md for the event fields.
+Events are stored in memory during the run, not permanently logged yet.
