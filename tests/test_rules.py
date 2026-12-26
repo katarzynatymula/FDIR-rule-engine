@@ -2,7 +2,12 @@ import json
 
 import pytest
 
-from fdir_rule_engine.rule_engine import compare, config_error, load_rules
+from fdir_rule_engine.rule_engine import (
+    compare,
+    config_error,
+    evaluate_rule,
+    load_rules,
+)
 
 RULE = {
     "id": "BAT_TEMP_HIGH",
@@ -93,3 +98,19 @@ def test_equal():
 
 def test_unknown_operator():
     assert compare(40, "!", 40) is None
+
+
+def test_rule_result():
+    result = evaluate_rule({"battery_temperature_c": 45}, RULE)
+    assert result["rule"] == RULE
+    assert result["value"] == 45
+    assert result["triggered"] is True
+
+
+def test_normal_rule():
+    assert evaluate_rule({"battery_temperature_c": 20}, RULE)["triggered"] is False
+
+
+def test_unknown_measurement():
+    assert evaluate_rule({}, RULE)["triggered"] is None
+    assert evaluate_rule({"battery_temperature_c": "bad"}, RULE)["triggered"] is None

@@ -2,6 +2,8 @@ import json
 import math
 from pathlib import Path
 
+import pandas as pd
+
 from fdir_rule_engine.telemetry import PARAMETERS
 
 OPERATORS = [">", "<", ">=", "<=", "=="]
@@ -86,3 +88,18 @@ def compare(value, operator, threshold):
     results.update({">=": value >= threshold, "<=": value <= threshold})
     results["=="] = value == threshold
     return results.get(operator)
+
+
+def numeric_value(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return None
+    number = pd.to_numeric(value, errors="coerce")
+    return number if math.isfinite(number) else None
+
+
+def evaluate_rule(sample, rule):
+    value = numeric_value(sample.get(rule["parameter"]))
+    triggered = None
+    if value is not None:
+        triggered = compare(value, rule["operator"], rule["threshold"])
+    return {"rule": rule, "value": value, "triggered": triggered}
