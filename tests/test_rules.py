@@ -1,0 +1,61 @@
+import json
+
+import pytest
+
+from fdir_rule_engine.rule_engine import config_error, load_rules
+
+RULE = {
+    "id": "BAT_TEMP_HIGH",
+    "parameter": "battery_temperature_c",
+    "operator": ">",
+    "threshold": 40,
+    "severity": "critical",
+}
+
+
+def test_load_rules(tmp_path):
+    path = tmp_path / "rules.json"
+    path.write_text(json.dumps([RULE]), encoding="utf-8")
+    assert load_rules(path) == [RULE]
+
+
+def test_empty_and_wrong_shape():
+    assert config_error([])
+    assert config_error({})
+    assert config_error([5])
+
+
+def test_missing_fields():
+    for key in RULE:
+        rule = RULE.copy()
+        del rule[key]
+        assert config_error([rule])
+
+
+def test_invalid_condition():
+    assert config_error([dict(RULE, operator="!=")])
+    assert config_error([dict(RULE, threshold="40")])
+    assert config_error([dict(RULE, threshold=True)])
+
+
+def test_invalid_options():
+    assert config_error([dict(RULE, severity="bad")])
+    assert config_error([dict(RULE, enabled="yes")])
+    assert config_error([dict(RULE, subsystem=1)])
+
+
+def test_duplicate_ids():
+    assert config_error([RULE, RULE.copy()])
+
+
+def test_invalid_config_file(tmp_path):
+    path = tmp_path / "rules.json"
+    path.write_text("[]", encoding="utf-8")
+    assert load_rules(path) is None
+
+
+def test_bad_json(tmp_path):
+    path = tmp_path / "rules.json"
+    path.write_text("[", encoding="utf-8")
+    with pytest.raises(json.JSONDecodeError):
+        load_rules(path)

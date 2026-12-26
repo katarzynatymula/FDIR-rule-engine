@@ -1,0 +1,81 @@
+import json
+import math
+from pathlib import Path
+
+from fdir_rule_engine.telemetry import PARAMETERS
+
+OPERATORS = [">", "<", ">=", "<=", "=="]
+SEVERITIES = ["warning", "critical"]
+
+
+def valid_number(value):
+    if isinstance(value, bool):
+        return False
+    return isinstance(value, (int, float)) and math.isfinite(value)
+
+
+def identity_error(rule):
+    if not isinstance(rule.get("id"), str) or not rule["id"].strip():
+        return "Missing or invalid id"
+    if rule.get("parameter") not in list(PARAMETERS):
+        return "Unknown parameter"
+
+
+def condition_error(rule):
+    if rule.get("operator") not in OPERATORS:
+        return "Invalid operator"
+    if not valid_number(rule.get("threshold")):
+        return "Invalid threshold"
+
+
+def option_error(rule):
+    if rule.get("severity") not in SEVERITIES:
+        return "Invalid severity"
+    if not isinstance(rule.get("enabled", True), bool):
+        return "Invalid enabled flag"
+
+
+def subsystem_error(rule):
+    if not isinstance(rule.get("subsystem", ""), str):
+        return "Invalid subsystem"
+
+
+def rule_error(rule):
+    if not isinstance(rule, dict):
+        return "Rule must be an object"
+    error = identity_error(rule) or condition_error(rule)
+    return error or option_error(rule) or subsystem_error(rule)
+
+
+def first_rule_error(rules):
+    for rule in rules:
+        error = rule_error(rule)
+        if error:
+            return error
+
+
+def duplicate_error(rules):
+    ids = []
+    for rule in rules:
+        ids.append(rule["id"])
+    if len(ids) != len(set(ids)):
+        return "Duplicate rule id"
+
+
+def config_error(rules):
+    if not isinstance(rules, list) or not rules:
+        return "Expected a non-empty list of rules"
+    return first_rule_error(rules) or duplicate_error(rules)
+
+
+def checked_rules(rules):
+    error = config_error(rules)
+    if error:
+        print(f"Error: {error}")
+        return None
+    return rules
+
+
+def load_rules(path):
+    rules = json.loads(Path(path).read_text(encoding="utf-8"))
+    return checked_rules(rules)
