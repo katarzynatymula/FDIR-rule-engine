@@ -6,6 +6,7 @@ from fdir_rule_engine.rule_engine import (
     compare,
     config_error,
     evaluate_rule,
+    evaluate_rules,
     load_rules,
 )
 
@@ -114,3 +115,20 @@ def test_normal_rule():
 def test_unknown_measurement():
     assert evaluate_rule({}, RULE)["triggered"] is None
     assert evaluate_rule({"battery_temperature_c": "bad"}, RULE)["triggered"] is None
+
+
+def test_multiple_rules():
+    second = dict(RULE, id="SECOND", threshold=50)
+    results = evaluate_rules({"battery_temperature_c": 45}, [RULE, second])
+    assert results[0]["triggered"] is True
+    assert results[1]["triggered"] is False
+    assert results[1]["rule"]["id"] == "SECOND"
+
+
+def test_disabled_rule():
+    disabled = dict(RULE, enabled=False)
+    assert evaluate_rules({"battery_temperature_c": 45}, [disabled]) == []
+
+
+def test_invalid_rules():
+    assert evaluate_rules({}, [dict(RULE, operator="!")]) is None
