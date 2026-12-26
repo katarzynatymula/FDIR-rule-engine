@@ -79,3 +79,10 @@ def checked_rules(rules):
 def load_rules(path):
     rules = json.loads(Path(path).read_text(encoding="utf-8"))
     return checked_rules(rules)
+
+
+def compare(value, operator, threshold):
+    results = {">": value > threshold, "<": value < threshold}
+    results.update({">=": value >= threshold, "<=": value <= threshold})
+    results["=="] = value == threshold
+    return results.get(operator)
