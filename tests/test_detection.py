@@ -6,6 +6,9 @@ from fdir_rule_engine.fault_detector import (
     make_event,
     next_state,
 )
+from fdir_rule_engine.main import main
+from fdir_rule_engine.rule_engine import load_rules
+from fdir_rule_engine.telemetry import load_telemetry
 
 RULE = {
     "id": "BAT_TEMP_HIGH",
@@ -103,3 +106,34 @@ def test_unknown_does_not_clear():
     rule = dict(RULE, parameter="battery_current_a")
     events = detect_faults(data, [rule])
     assert [event["state"] for event in events] == ["active", "cleared"]
+
+
+def test_demo_events():
+    rules = load_rules("config/rules.json")
+    events = detect_faults(load_telemetry("data/fault_demo.csv"), rules)
+    assert len(events) == 6
+    assert events[0]["rule_id"] == "BAT_TEMP_HIGH"
+    assert events[-1]["state"] == "cleared"
+
+
+def test_normal_csv():
+    rules = load_rules("config/rules.json")
+    assert detect_faults(load_telemetry("data/normal_telemetry.csv"), rules) == []
+
+
+def test_detection_command():
+    assert main(["detect", "data/fault_demo.csv", "config/rules.json"]) == 0
+
+
+def test_normal_command():
+    assert main(["detect", "data/normal_telemetry.csv", "config/rules.json"]) == 0
+
+
+def test_detection_missing_arguments():
+    assert main(["detect"]) == 1
+
+
+def test_detection_bad_config(tmp_path):
+    path = tmp_path / "rules.json"
+    path.write_text("[]", encoding="utf-8")
+    assert main(["detect", "data/fault_demo.csv", str(path)]) == 1

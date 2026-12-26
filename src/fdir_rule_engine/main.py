@@ -1,5 +1,6 @@
 import sys
 
+from fdir_rule_engine.fault_detector import run_detection_command
 from fdir_rule_engine.rule_engine import run_rules_command
 from fdir_rule_engine.telemetry import PARAMETERS, load_telemetry, validate_telemetry
 from fdir_rule_engine.visualization.dashboard import (
@@ -35,6 +36,7 @@ def main(args: list[str] | None = None) -> int:
     if len(args) == 0:
         print("Usage: fdir-skeleton <telemetry.csv> [plot.png] [--parameter NAME]")
         print("       fdir-skeleton rules <telemetry.csv> <rules.json>")
+        print("       fdir-skeleton detect <telemetry.csv> <rules.json>")
         return 1
 
     csv_path = args[0]
@@ -43,6 +45,8 @@ def main(args: list[str] | None = None) -> int:
     try:
         if args[0] == "rules":
             return run_rules_command(args[1:])
+        if args[0] == "detect":
+            return run_detection_command(args[1:])
         data = load_telemetry(csv_path)
         data = validate_telemetry(data)
     except (FileNotFoundError, ValueError) as error:

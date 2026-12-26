@@ -1,5 +1,5 @@
-from fdir_rule_engine.rule_engine import checked_rules, evaluate_rules
-from fdir_rule_engine.telemetry import validate_telemetry
+from fdir_rule_engine.rule_engine import checked_rules, evaluate_rules, load_rules
+from fdir_rule_engine.telemetry import load_telemetry, validate_telemetry
 
 
 def make_event(number, timestamp, rule, state="active"):
@@ -81,3 +81,25 @@ def detect_faults(data, rules):
     if rows is None:
         return None
     return collect_events(rows)
+
+
+def print_events(events):
+    if not events:
+        print("No fault events")
+    for event in events:
+        print(event["timestamp"], event["rule_id"], event["state"], event["severity"])
+
+
+def report_detection(data, rules):
+    events = detect_faults(data, rules)
+    if events is None:
+        return 1
+    print_events(events)
+    return 0
+
+
+def run_detection_command(args):
+    if len(args) != 2:
+        print("Usage: fdir-skeleton detect <telemetry.csv> <rules.json>")
+        return 1
+    return report_detection(load_telemetry(args[0]), load_rules(args[1]))
