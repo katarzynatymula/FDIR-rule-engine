@@ -1,0 +1,18 @@
+[
+  {
+    "id": "BAT_TEMP_HIGH",
+    "parameter": "battery_temperature_c",
+    "operator": ">",
+    "threshold": 40,
+    "severity": "critical",
+    "subsystem": "power"
+  },
+  {
+    "id": "BAT_VOLT_LOW",
+    "parameter": "battery_voltage_v",
+    "operator": "<",
+    "threshold": 26,
+    "severity": "warning",
+    "subsystem": "power"
+  }
+]

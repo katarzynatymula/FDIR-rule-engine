@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from fdir_rule_engine.main import main
 from fdir_rule_engine.rule_engine import (
     compare,
     config_error,
@@ -132,3 +133,28 @@ def test_disabled_rule():
 
 def test_invalid_rules():
     assert evaluate_rules({}, [dict(RULE, operator="!")]) is None
+
+
+def test_example_config():
+    rules = load_rules("config/rules.json")
+    assert len(rules) == 2
+
+
+def test_rules_command():
+    assert main(["rules", "data/normal_telemetry.csv", "config/rules.json"]) == 0
+
+
+def test_rules_missing_arguments():
+    assert main(["rules"]) == 1
+
+
+def test_rules_bad_config(tmp_path):
+    path = tmp_path / "rules.json"
+    path.write_text("[]", encoding="utf-8")
+    assert main(["rules", "data/normal_telemetry.csv", str(path)]) == 1
+
+
+def test_rules_malformed_json(tmp_path):
+    path = tmp_path / "rules.json"
+    path.write_text("[", encoding="utf-8")
+    assert main(["rules", "data/normal_telemetry.csv", str(path)]) == 1

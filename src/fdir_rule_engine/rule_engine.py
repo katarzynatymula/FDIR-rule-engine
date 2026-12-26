@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from fdir_rule_engine.telemetry import PARAMETERS
+from fdir_rule_engine.telemetry import PARAMETERS, load_telemetry, validate_telemetry
 
 OPERATORS = [">", "<", ">=", "<=", "=="]
 SEVERITIES = ["warning", "critical"]
@@ -117,3 +117,23 @@ def evaluate_rules(sample, rules):
     if checked_rules(rules) is None:
         return None
     return evaluate_enabled(sample, rules)
+
+
+def print_rule_results(results):
+    for result in results:
+        print(result["rule"]["id"], result["triggered"])
+
+
+def report_rules(data, rules):
+    if rules is None:
+        return 1
+    sample = validate_telemetry(data).iloc[0].to_dict()
+    print_rule_results(evaluate_rules(sample, rules))
+    return 0
+
+
+def run_rules_command(args):
+    if len(args) != 2:
+        print("Usage: fdir-skeleton rules <telemetry.csv> <rules.json>")
+        return 1
+    return report_rules(load_telemetry(args[0]), load_rules(args[1]))

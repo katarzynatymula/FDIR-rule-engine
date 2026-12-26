@@ -76,3 +76,16 @@ timestamp,battery_temperature_c,battery_voltage_v
 ```
 
 The data in `data`/ is simulated (made up for testing), not real spacecraft data.
+
+
+## Configurable rules
+
+Edit config/rules.json to change the example limits. See docs/rules.md
+for the supported fields and operators.
+
+Run the rules on the first telemetry sample:
+
+    uv run fdir-skeleton rules data/normal_telemetry.csv config/rules.json
+
+True means triggered, False means normal, and None means unknown.
+The supplied thresholds are for simulated telemetry only.
