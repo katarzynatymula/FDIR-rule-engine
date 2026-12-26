@@ -33,3 +33,29 @@ def evaluate_samples(data, rules):
         return None
     samples = get_samples(data)
     return None if samples is None else evaluate_rows(samples, rules)
+
+
+def append_event(events, timestamp, result, state="active"):
+    event = make_event(len(events) + 1, timestamp, result["rule"], state)
+    event["value"] = result["value"]
+    events.append(event)
+
+
+def record_triggers(events, row):
+    for result in row["results"]:
+        if result["triggered"] is True:
+            append_event(events, row["timestamp"], result)
+
+
+def collect_events(rows):
+    events = []
+    for row in rows:
+        record_triggers(events, row)
+    return events
+
+
+def detect_faults(data, rules):
+    rows = evaluate_samples(data, rules)
+    if rows is None:
+        return None
+    return collect_events(rows)
